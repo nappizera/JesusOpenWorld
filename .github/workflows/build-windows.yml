@@ -20,7 +20,6 @@ jobs:
     timeout-minutes: 45
 
     env:
-      UNITY_VERSION: 2022.3.55f1
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
 
     steps:
@@ -39,27 +38,39 @@ jobs:
           restore-keys: |
             unity-${{ runner.os }}-
 
-      - name: Find Unity Installation
+      - name: Find Any Unity Installation
         id: unity_path
         run: |
-          $unityPaths = @(
-            "C:\Program Files\Unity\Hub\Editor\${{ env.UNITY_VERSION }}\Editor\Unity.exe",
+          Write-Host "Searching for Unity installations..."
+          
+          # Search in all common Unity locations
+          $searchPaths = @(
+            "C:\Program Files\Unity\Hub\Editor\*\Editor\Unity.exe",
             "C:\Program Files\Unity\Editor\Unity.exe",
-            "C:\Unity\Editor\Unity.exe"
+            "C:\Unity\Editor\Unity.exe",
+            "C:\Program Files (x86)\Unity\Editor\Unity.exe"
           )
+          
           $found = $false
-          foreach ($path in $unityPaths) {
-            if (Test-Path $path) {
-              Write-Host "Found Unity at: $path"
-              echo "unity_path=$path" >> $env:GITHUB_OUTPUT
+          foreach ($pattern in $searchPaths) {
+            $matches = Get-ChildItem -Path $pattern -ErrorAction SilentlyContinue
+            foreach ($match in $matches) {
+              Write-Host "Found Unity at: $($match.FullName)"
+              echo "unity_path=$($match.FullName)" >> $env:GITHUB_OUTPUT
               $found = $true
               break
             }
+            if ($found) { break }
           }
+          
           if (-not $found) {
-            Write-Error "Unity not found in standard locations"
+            Write-Error "No Unity installation found in standard locations"
             exit 1
           }
+
+      - name: Show Unity Version
+        run: |
+          & "${{ steps.unity_path.outputs.unity_path }}" -version
 
       - name: Activate Unity License
         if: env.UNITY_LICENSE != ''
