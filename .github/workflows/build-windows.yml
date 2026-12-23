@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 45
 
     env:
-      UNITY_VERSION: 6000.0.25f1
+      UNITY_VERSION: 2022.3.55f1
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
 
     steps:
@@ -39,26 +39,26 @@ jobs:
           restore-keys: |
             unity-${{ runner.os }}-
 
-      - name: Download Unity Installer
-        run: |
-          $unityVersion = "${{ env.UNITY_VERSION }}"
-          $url = "https://download.unity3d.com/download_unity/${unityVersion}/Windows64EditorInstaller/UnitySetup64-${unityVersion}.exe"
-          Write-Host "Downloading Unity ${unityVersion} from ${url}"
-          Invoke-WebRequest -Uri $url -OutFile "UnitySetup.exe" -UseBasicParsing
-
       - name: Install Unity
-        run: |
-          .\UnitySetup.exe /S /D=C:\Unity /Component=Windows /Component=Windows-IL2CPP
-          echo "C:\Unity\Editor" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        uses: game-ci/unity-installer@v4
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          cacheKey: unity-${{ runner.os }}-${{ hashFiles('Packages/manifest.json') }}
 
       - name: Activate Unity License
         if: env.UNITY_LICENSE != ''
-        run: |
-          & "C:\Unity\Editor\Unity.exe" -batchmode -nographics -quit -logFile - -username "" -password "" -serial ${{ env.UNITY_LICENSE }}
+        uses: game-ci/unity-activate@v4
+        with:
+          license: ${{ env.UNITY_LICENSE }}
 
       - name: Build Windows 64-bit
-        run: |
-          & "C:\Unity\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "${{ github.workspace }}" -executeMethod CIBuildSetup.RunCIBuild -buildTarget StandaloneWindows64 -logFile -
+        uses: game-ci/unity-builder@v4
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: StandaloneWindows64
+          buildMethod: CIBuildSetup.RunCIBuild
+          buildPath: Builds/JesusOpenWorld_Windows64
+          customParameters: -batchmode -nographics -quit
 
       - name: Upload Windows Build Artifact
         uses: actions/upload-artifact@v4
