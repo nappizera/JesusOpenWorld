@@ -43,22 +43,39 @@ jobs:
         id: unity_url
         run: |
           $version = "${{ env.UNITY_VERSION }}"
-          $apiUrl = "https://services.api.unity.com/unity/editor/release?version=$version"
-          Write-Host "Fetching Unity download info from $apiUrl"
-          $response = Invoke-RestMethod -Uri $apiUrl -UseBasicParsing
-          $downloadUrl = $response.downloadUrl
-          if (-not $downloadUrl) {
-            Write-Error "Could not find downloadUrl in API response"
-            exit 1
+          $urls = @(
+            "https://services.api.unity.com/unity/editor/download?version=$version",
+            "https://services.api.unity.com/unity/editor/release?version=$version",
+            "https://api.unity.com/unity/editor/release?version=$version"
+          )
+          $downloadUrl = $null
+          foreach ($url in $urls) {
+            Write-Host "Trying API: $url"
+            try {
+              $response = Invoke-RestMethod -Uri $url -UseBasicParsing -ErrorAction Stop
+              if ($response.downloadUrl) { $downloadUrl = $response.downloadUrl; break }
+              if ($response.url) { $downloadUrl = $response.url; break }
+              if ($response.data.downloadUrl) { $downloadUrl = $response.data.downloadUrl; break }
+            } catch { Write-Warning "API failed: $url" }
           }
-          Write-Host "Found download URL: $downloadUrl"
+          if (-not $downloadUrl) {
+            # Fallback: construct known Unity download URL pattern
+            $downloadUrl = "https://download.unity3d.com/download_unity/$version/Windows64EditorInstaller/UnitySetup64-$version.exe"
+            Write-Warning "Using fallback URL: $downloadUrl"
+          }
+          Write-Host "Final download URL: $downloadUrl"
           echo "download_url=$downloadUrl" >> $env:GITHUB_OUTPUT
 
       - name: Download Unity Installer
         run: |
           $url = "${{ steps.unity_url.outputs.download_url }}"
           Write-Host "Downloading Unity from $url"
-          Invoke-WebRequest -Uri $url -OutFile "UnitySetup.exe" -UseBasicParsing
+          try {
+            Invoke-WebRequest -Uri $url -OutFile "UnitySetup.exe" -UseBasicParsing -ErrorAction Stop
+          } catch {
+            Write-Error "Failed to download Unity from $url"
+            exit 1
+          }
 
       - name: Install Unity
         run: |
