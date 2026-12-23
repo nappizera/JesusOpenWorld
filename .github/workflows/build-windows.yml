@@ -40,19 +40,19 @@ jobs:
             unity-${{ runner.os }}-
 
       - name: Install Unity
-        uses: game-ci/unity-installer@v4
+        uses: game-ci/unity-installer@v2
         with:
           unityVersion: ${{ env.UNITY_VERSION }}
           cacheKey: unity-${{ runner.os }}-${{ hashFiles('Packages/manifest.json') }}
 
       - name: Activate Unity License
         if: env.UNITY_LICENSE != ''
-        uses: game-ci/unity-activate@v3
+        uses: game-ci/unity-activate@v2
         with:
           license: ${{ env.UNITY_LICENSE }}
 
       - name: Build Windows 64-bit
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@v2
         with:
           unityVersion: ${{ env.UNITY_VERSION }}
           targetPlatform: StandaloneWindows64
