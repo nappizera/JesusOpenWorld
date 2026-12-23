@@ -17,7 +17,7 @@ jobs:
   build-windows:
     name: Build Windows 64-bit
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
 
     env:
       UNITY_VERSION: 6000.0.25f1
@@ -39,26 +39,26 @@ jobs:
           restore-keys: |
             unity-${{ runner.os }}-
 
+      - name: Download Unity Installer
+        run: |
+          $unityVersion = "${{ env.UNITY_VERSION }}"
+          $url = "https://download.unity3d.com/download_unity/${unityVersion}/Windows64EditorInstaller/UnitySetup64-${unityVersion}.exe"
+          Write-Host "Downloading Unity ${unityVersion} from ${url}"
+          Invoke-WebRequest -Uri $url -OutFile "UnitySetup.exe" -UseBasicParsing
+
       - name: Install Unity
-        uses: game-ci/unity-installer@v2
-        with:
-          unityVersion: ${{ env.UNITY_VERSION }}
-          cacheKey: unity-${{ runner.os }}-${{ hashFiles('Packages/manifest.json') }}
+        run: |
+          .\UnitySetup.exe /S /D=C:\Unity /Component=Windows /Component=Windows-IL2CPP
+          echo "C:\Unity\Editor" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       - name: Activate Unity License
         if: env.UNITY_LICENSE != ''
-        uses: game-ci/unity-activate@v2
-        with:
-          license: ${{ env.UNITY_LICENSE }}
+        run: |
+          & "C:\Unity\Editor\Unity.exe" -batchmode -nographics -quit -logFile - -username "" -password "" -serial ${{ env.UNITY_LICENSE }}
 
       - name: Build Windows 64-bit
-        uses: game-ci/unity-builder@v2
-        with:
-          unityVersion: ${{ env.UNITY_VERSION }}
-          targetPlatform: StandaloneWindows64
-          buildMethod: CIBuildSetup.RunCIBuild
-          buildPath: Builds/JesusOpenWorld_Windows64
-          customParameters: -batchmode -nographics -quit
+        run: |
+          & "C:\Unity\Editor\Unity.exe" -batchmode -nographics -quit -projectPath "${{ github.workspace }}" -executeMethod CIBuildSetup.RunCIBuild -buildTarget StandaloneWindows64 -logFile -
 
       - name: Upload Windows Build Artifact
         uses: actions/upload-artifact@v4
