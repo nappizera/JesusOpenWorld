@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 60
 
     env:
-      UNITY_VERSION: 2022.3.55f1
+      UNITY_VERSION_CHOCO: 2022.3.55
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
 
     steps:
@@ -41,7 +41,7 @@ jobs:
 
       - name: Install Unity via Chocolatey
         run: |
-          choco install unity --version=${{ env.UNITY_VERSION }} -y
+          choco install unity --version=${{ env.UNITY_VERSION_CHOCO }} -y
 
       - name: Find Unity Executable (robust)
         id: unity_path
