@@ -17,10 +17,10 @@ jobs:
   build-windows:
     name: Build Windows 64-bit
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
 
     env:
-      UNITY_VERSION: 2022.3.55f1
+      UNITY_VERSION: 2022.3.55
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
 
     steps:
@@ -39,26 +39,24 @@ jobs:
           restore-keys: |
             unity-${{ runner.os }}-
 
-      - name: Install Unity
-        uses: game-ci/unity-installer@v2
-        with:
-          unityVersion: ${{ env.UNITY_VERSION }}
-          cacheKey: unity-${{ runner.os }}-${{ hashFiles('Packages/manifest.json') }}
+      - name: Install Unity via Chocolatey
+        run: |
+          choco install unity --version=${{ env.UNITY_VERSION }} -y
+          # Unity installs to C:\Program Files\Unity\Hub\Editor\<version>\Editor\Unity.exe
+          echo "C:\Program Files\Unity\Hub\Editor\${{ env.UNITY_VERSION }}\Editor" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Verify Unity Installation
+        run: |
+          unity.exe -version
 
       - name: Activate Unity License
         if: env.UNITY_LICENSE != ''
-        uses: game-ci/unity-activate@v2
-        with:
-          license: ${{ env.UNITY_LICENSE }}
+        run: |
+          unity.exe -batchmode -nographics -quit -logFile - -username "" -password "" -serial ${{ env.UNITY_LICENSE }}
 
       - name: Build Windows 64-bit
-        uses: game-ci/unity-builder@v2
-        with:
-          unityVersion: ${{ env.UNITY_VERSION }}
-          targetPlatform: StandaloneWindows64
-          buildMethod: CIBuildSetup.RunCIBuild
-          buildPath: Builds/JesusOpenWorld_Windows64
-          customParameters: -batchmode -nographics -quit
+        run: |
+          unity.exe -batchmode -nographics -quit -projectPath "${{ github.workspace }}" -executeMethod CIBuildSetup.RunCIBuild -buildTarget StandaloneWindows64 -logFile -
 
       - name: Upload Windows Build Artifact
         uses: actions/upload-artifact@v4
