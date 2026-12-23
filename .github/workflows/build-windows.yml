@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 45
 
     env:
+      UNITY_VERSION: 2022.3.55f1
       UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
 
     steps:
@@ -38,48 +39,26 @@ jobs:
           restore-keys: |
             unity-${{ runner.os }}-
 
-      - name: Find Any Unity Installation
-        id: unity_path
-        run: |
-          Write-Host "Searching for Unity installations..."
-          
-          # Search in all common Unity locations
-          $searchPaths = @(
-            "C:\Program Files\Unity\Hub\Editor\*\Editor\Unity.exe",
-            "C:\Program Files\Unity\Editor\Unity.exe",
-            "C:\Unity\Editor\Unity.exe",
-            "C:\Program Files (x86)\Unity\Editor\Unity.exe"
-          )
-          
-          $found = $false
-          foreach ($pattern in $searchPaths) {
-            $matches = Get-ChildItem -Path $pattern -ErrorAction SilentlyContinue
-            foreach ($match in $matches) {
-              Write-Host "Found Unity at: $($match.FullName)"
-              echo "unity_path=$($match.FullName)" >> $env:GITHUB_OUTPUT
-              $found = $true
-              break
-            }
-            if ($found) { break }
-          }
-          
-          if (-not $found) {
-            Write-Error "No Unity installation found in standard locations"
-            exit 1
-          }
-
-      - name: Show Unity Version
-        run: |
-          & "${{ steps.unity_path.outputs.unity_path }}" -version
+      - name: Install Unity
+        uses: game-ci/unity-installer@v2
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          cacheKey: unity-${{ runner.os }}-${{ hashFiles('Packages/manifest.json') }}
 
       - name: Activate Unity License
         if: env.UNITY_LICENSE != ''
-        run: |
-          & "${{ steps.unity_path.outputs.unity_path }}" -batchmode -nographics -quit -logFile - -username "" -password "" -serial ${{ env.UNITY_LICENSE }}
+        uses: game-ci/unity-activate@v2
+        with:
+          license: ${{ env.UNITY_LICENSE }}
 
       - name: Build Windows 64-bit
-        run: |
-          & "${{ steps.unity_path.outputs.unity_path }}" -batchmode -nographics -quit -projectPath "${{ github.workspace }}" -executeMethod CIBuildSetup.RunCIBuild -buildTarget StandaloneWindows64 -logFile -
+        uses: game-ci/unity-builder@v2
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: StandaloneWindows64
+          buildMethod: CIBuildSetup.RunCIBuild
+          buildPath: Builds/JesusOpenWorld_Windows64
+          customParameters: -batchmode -nographics -quit
 
       - name: Upload Windows Build Artifact
         uses: actions/upload-artifact@v4
