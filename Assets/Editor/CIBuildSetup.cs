@@ -16,6 +16,13 @@ public class CIBuildSetup
     const string ScenePath = "Assets/Scenes/MainScene.unity";
     const string BuildPath = "Builds/JesusOpenWorld_Windows64/JesusOpenWorld.exe";
 
+    [MenuItem("Tools/Jesus Open World/GERAR JOGO (1 clique)")]
+    public static void GerarJogo()
+    {
+        RunCIBuild();
+        EditorUtility.RevealInFinder(BuildPath);
+    }
+
     /// <summary>
     /// Entry point chamado via linha de comando: 
     /// unity -batchmode -executeMethod CIBuildSetup.RunCIBuild -quit
