@@ -343,7 +343,6 @@ public class SceneSetup : MonoBehaviour
         // Setup references
         var controller = player.GetComponent<PlayerController>();
         controller.cameraTransform = player.transform.Find("PlayerCamera")?.transform;
-        controller.attackPoint = player.transform.Find("AttackPoint")?.transform;
         controller.groundLayer = LayerMask.GetMask("Default", "Terrain");
 
         var combat = player.GetComponent<PlayerCombat>();
