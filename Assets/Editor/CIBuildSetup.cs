@@ -68,10 +68,8 @@ public class CIBuildSetup
             // 5. Adicionar cena ao Build Settings
             AddSceneToBuildSettings(ScenePath);
             
-            // 6. Aguardar um frame pra garantir que tudo processou
-            EditorApplication.Update();
             
-            // 7. Fazer o build
+            // 6. Fazer o build
             Debug.Log("Iniciando build Windows 64-bit...");
             BuildWindows64();
             
