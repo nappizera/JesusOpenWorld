@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using System.Linq;
 using UnityEngine.SceneManagement;
 using UnityEngine.AI;
 
@@ -26,6 +28,7 @@ public class CIBuildSetup
         {
             // 1. Criar pasta Scenes se não existe
             CreateScenesFolder();
+            EnsureFolder("Assets/Prefabs");
             
             // 2. Criar nova cena vazia
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -46,10 +49,14 @@ public class CIBuildSetup
             // Executar setup da cena
             Debug.Log("Executando SceneSetup...");
             setup.SetupScene();
+            Object.DestroyImmediate(setupObj);
+
+            // Cria os sistemas do jogo (bênçãos, loja, UI, save)
+            new GameObject("GameManager").AddComponent<GameManager>();
             
             // 4. Salvar a cena
             Debug.Log($"Salvando cena em: {ScenePath}");
-            EditorSceneManager.SaveScene(scene, ScenePath, true);
+            EditorSceneManager.SaveScene(scene, ScenePath);
             
             // 5. Adicionar cena ao Build Settings
             AddSceneToBuildSettings(ScenePath);
@@ -68,6 +75,12 @@ public class CIBuildSetup
             Debug.LogError($"ERRO NO CI BUILD: {e.Message}\n{e.StackTrace}");
             throw; // Falha o build no GitHub Actions
         }
+    }
+
+    static void EnsureFolder(string path)
+    {
+        System.IO.Directory.CreateDirectory(path);
+        AssetDatabase.Refresh();
     }
 
     static void CreateScenesFolder()

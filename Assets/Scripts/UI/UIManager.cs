@@ -84,7 +84,7 @@ public class UIManager : MonoBehaviour
         // Subscribe to events
         if (BlessingSystem.Instance != null)
         {
-            BlessingSystem.Instance.OnBlessingsChanged += UpdateBlessingsUI;
+            BlessingSystem.Instance.OnBlessingsChanged.AddListener(UpdateBlessingsUI);
             UpdateBlessingsUI(BlessingSystem.Instance.CurrentBlessings);
         }
 

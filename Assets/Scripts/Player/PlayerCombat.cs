@@ -71,7 +71,6 @@ public class PlayerCombat : MonoBehaviour
         HandleEnergyBlastInput();
         HandleTelekinesisInput();
         HandleWeaponInput();
-        UpdateTelekinesis();
     }
 
     void HandleMeleeInput()
@@ -223,22 +222,11 @@ public class PlayerCombat : MonoBehaviour
         telekinesisRigidbody = null;
     }
 
-    void UpdateTelekinesis()
-    {
-        // Visual feedback for telekinesis target
-        if (telekinesisTarget != null)
-        {
-            var outline = telekinesisTarget.GetComponent<Outline>();
-            if (outline == null)
-                outline = telekinesisTarget.AddComponent<Outline>();
-            outline.OutlineColor = Color.cyan;
-            outline.OutlineWidth = 3f;
-        }
-    }
-
     void HandleWeaponInput()
     {
         if (currentWeapon == null) return;
+
+        currentWeapon.UpdateReload();
 
         // Fire weapon
         if (Input.GetMouseButton(0) && currentWeapon.CanFire())

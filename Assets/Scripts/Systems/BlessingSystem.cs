@@ -12,9 +12,9 @@ public class BlessingSystem : MonoBehaviour
     public int blessingPerMeleeKill = 2; // Bonus
 
     // Events
-    public UnityEvent<int> OnBlessingsChanged; // current total
-    public UnityEvent<int> OnBlessingsEarned;  // amount earned
-    public UnityEvent<int> OnBlessingsSpent;   // amount spent
+    public UnityEvent<int> OnBlessingsChanged = new UnityEvent<int>(); // current total
+    public UnityEvent<int> OnBlessingsEarned = new UnityEvent<int>(); // amount earned
+    public UnityEvent<int> OnBlessingsSpent = new UnityEvent<int>(); // amount spent
 
     private int totalBlessingsEarned;
     private int currentBlessings;

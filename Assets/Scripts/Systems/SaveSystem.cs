@@ -11,9 +11,9 @@ public class SaveSystem : MonoBehaviour
     [System.Serializable]
     public class GameSaveData
     {
-        public BlessingSystem.BlessingSaveData blessings;
-        public ShopSystem.ShopSaveData shop;
-        public AccessorySystem.AccessorySaveData accessories;
+        public BlessingSaveData blessings;
+        public ShopSaveData shop;
+        public AccessorySaveData accessories;
         public PlayerSaveData player;
         public WorldSaveData world;
         public string saveDate;

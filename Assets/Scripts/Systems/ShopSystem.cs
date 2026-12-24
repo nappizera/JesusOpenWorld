@@ -439,7 +439,7 @@ public class Weapon
 
         if (projectilePrefab)
         {
-            GameObject proj = Instantiate(projectilePrefab, position, Quaternion.LookRotation(direction));
+            GameObject proj = Object.Instantiate(projectilePrefab, position, Quaternion.LookRotation(direction));
             var projectile = proj.GetComponent<Projectile>();
             if (projectile)
                 projectile.Initialize(damage, range, direction);

@@ -381,7 +381,7 @@ public class EnemyAI : MonoBehaviour
 
     void OnPhaseChange(int phase)
     {
-        Debug.Log($"{bossName} entrou na Fase {phase}!");
+        Debug.Log($"{health.bossName} entrou na Fase {phase}!");
         
         // Increase stats per phase
         meleeDamage *= 1.3f;
@@ -406,7 +406,7 @@ public class EnemyAI : MonoBehaviour
             foreach (var r in renderers) r.material.color = new Color(1f, 0f, 0f, 1f);
         }
 
-        UIManager.Instance?.ShowNotification($"{bossName} - FASE {phase}!", 3f);
+        UIManager.Instance?.ShowNotification($"{health.bossName} - FASE {phase}!", 3f);
     }
 
     public void OnDamaged()

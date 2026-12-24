@@ -58,10 +58,29 @@ public class SceneSetup : MonoBehaviour
         // 6. Chests
         if (createChests) CreateChests();
 
+        SnapToGround();
+
         // 7. NavMesh
         if (bakeNavMesh) BakeNavMesh();
 
         Debug.Log("Setup da cena concluído!");
+    }
+
+    void SnapToGround()
+    {
+        var terrain = FindObjectOfType<Terrain>();
+        if (terrain == null) return;
+
+        foreach (var t in FindObjectsOfType<Transform>())
+        {
+            bool spawn = t.GetComponent<PlayerController>() || t.GetComponent<EnemyHealth>()
+                      || t.GetComponent<Chest>() || t.GetComponent<ShopSystem>();
+            if (!spawn) continue;
+
+            Vector3 p = t.position;
+            p.y = terrain.SampleHeight(p) + (t.GetComponent<ShopSystem>() ? 1f : 0.1f);
+            t.position = p;
+        }
     }
 
     void CreateTerrain()
@@ -113,7 +132,7 @@ public class SceneSetup : MonoBehaviour
             {
                 float nx = (float)x / terrainData.alphamapWidth;
                 float ny = (float)y / terrainData.alphamapHeight;
-                float height = heights[x * 2, y * 2]; // Approximate
+                float height = heights[x * 513 / terrainData.alphamapWidth, y * 513 / terrainData.alphamapHeight]; // Approximate
                 alphamap[x, y, 0] = height < 0.2f ? 1f : 0.5f; // Grass
                 alphamap[x, y, 1] = height >= 0.2f ? 1f : 0.5f; // Dirt
             }
@@ -126,6 +145,9 @@ public class SceneSetup : MonoBehaviour
         // Save terrain data as asset
         #if UNITY_EDITOR
         UnityEditor.AssetDatabase.CreateAsset(terrainData, "Assets/TerrainData.asset");
+        UnityEditor.AssetDatabase.CreateAsset(layer1.diffuseTexture, "Assets/Tex_Grass.asset");
+        UnityEditor.AssetDatabase.CreateAsset(layer2.diffuseTexture, "Assets/Tex_Dirt.asset");
+        UnityEditor.GameObjectUtility.SetStaticEditorFlags(terrainObj, UnityEditor.StaticEditorFlags.NavigationStatic);
         UnityEditor.AssetDatabase.CreateAsset(layer1, "Assets/TerrainLayer_Grass.asset");
         UnityEditor.AssetDatabase.CreateAsset(layer2, "Assets/TerrainLayer_Dirt.asset");
         #endif
@@ -308,14 +330,15 @@ public class SceneSetup : MonoBehaviour
         var rb = player.GetComponent<Rigidbody>();
         if (rb == null) rb = player.AddComponent<Rigidbody>();
         rb.mass = 80f;
+        rb.isKinematic = true; // o CharacterController cuida do movimento
         rb.constraints = RigidbodyConstraints.FreezeRotationX | RigidbodyConstraints.FreezeRotationZ;
 
         // Scripts
-        player.AddComponent<PlayerController>();
         player.AddComponent<PlayerCombat>();
         player.AddComponent<PlayerHealth>();
         player.AddComponent<PlayerTunic>();
         player.AddComponent<PlayerMiracles>();
+        player.AddComponent<PlayerController>();
 
         // Setup references
         var controller = player.GetComponent<PlayerController>();
@@ -408,10 +431,13 @@ public class SceneSetup : MonoBehaviour
         trail.material = mat;
 
         #if UNITY_EDITOR
-        UnityEditor.PrefabUtility.SaveAsPrefabAsset(blast, "Assets/Prefabs/EnergyBlast.prefab");
-        #endif
-
+        UnityEditor.AssetDatabase.CreateAsset(mat, "Assets/Prefabs/EnergyBlast.mat");
+        var prefab = UnityEditor.PrefabUtility.SaveAsPrefabAsset(blast, "Assets/Prefabs/EnergyBlast.prefab");
+        DestroyImmediate(blast);
+        return prefab;
+        #else
         return blast;
+        #endif
     }
 
     void CreateEnemies()
@@ -464,11 +490,11 @@ public class SceneSetup : MonoBehaviour
                 body.transform.localScale = new Vector3(0.6f, 1.5f, 0.6f);
                 mat.color = Color.red;
                 // Horns
-                GameObject horn1 = GameObject.CreatePrimitive(PrimitiveType.Cone);
+                GameObject horn1 = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 horn1.transform.SetParent(body.transform);
                 horn1.transform.localPosition = new Vector3(-0.15f, 0.8f, 0.1f);
                 horn1.transform.localScale = new Vector3(0.1f, 0.3f, 0.1f);
-                GameObject horn2 = GameObject.CreatePrimitive(PrimitiveType.Cone);
+                GameObject horn2 = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 horn2.transform.SetParent(body.transform);
                 horn2.transform.localPosition = new Vector3(0.15f, 0.8f, 0.1f);
                 horn2.transform.localScale = new Vector3(0.1f, 0.3f, 0.1f);
@@ -553,6 +579,8 @@ public class SceneSetup : MonoBehaviour
         var ai = enemy.AddComponent<EnemyAI>();
         ai.enemyType = type;
         ai.isBoss = (type == EnemyType.Boss);
+        ai.playerLayer = LayerMask.GetMask("Player");
+        ai.obstacleLayer = LayerMask.GetMask("Default", "Terrain");
         
         if (type == EnemyType.Boss)
         {
@@ -627,10 +655,13 @@ public class SceneSetup : MonoBehaviour
         proj.GetComponent<Renderer>().material = mat;
 
         #if UNITY_EDITOR
-        UnityEditor.PrefabUtility.SaveAsPrefabAsset(proj, "Assets/Prefabs/EnemyProjectile.prefab");
-        #endif
-
+        UnityEditor.AssetDatabase.CreateAsset(mat, "Assets/Prefabs/EnemyProjectile.mat");
+        var prefab = UnityEditor.PrefabUtility.SaveAsPrefabAsset(proj, "Assets/Prefabs/EnemyProjectile.prefab");
+        DestroyImmediate(proj);
+        return prefab;
+        #else
         return proj;
+        #endif
     }
 
     GameObject CreateBlessingPickupPrefab()
@@ -653,10 +684,13 @@ public class SceneSetup : MonoBehaviour
         pickup.GetComponent<Renderer>().material = mat;
 
         #if UNITY_EDITOR
-        UnityEditor.PrefabUtility.SaveAsPrefabAsset(pickup, "Assets/Prefabs/BlessingPickup.prefab");
-        #endif
-
+        UnityEditor.AssetDatabase.CreateAsset(mat, "Assets/Prefabs/BlessingPickup.mat");
+        var prefab = UnityEditor.PrefabUtility.SaveAsPrefabAsset(pickup, "Assets/Prefabs/BlessingPickup.prefab");
+        DestroyImmediate(pickup);
+        return prefab;
+        #else
         return pickup;
+        #endif
     }
 
     void CreateShopNPC()
@@ -728,6 +762,10 @@ public class SceneSetup : MonoBehaviour
             lid.transform.localScale = new Vector3(1.6f, 0.2f, 1.1f);
             lid.transform.localPosition = new Vector3(0, 1.1f, 0.05f);
             lid.GetComponent<Renderer>().material = mat;
+
+            var area = chest.AddComponent<BoxCollider>();
+            area.isTrigger = true;
+            area.size = new Vector3(3f, 3f, 3f);
 
             var chestScript = chest.AddComponent<Chest>();
             chestScript.closedModel = body;

@@ -126,17 +126,17 @@ public class AccessorySystem : MonoBehaviour
         switch (id)
         {
             case "crown_thorns":
-                visual = GameObject.CreatePrimitive(PrimitiveType.Torus);
+                visual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 visual.transform.localScale = new Vector3(0.3f, 0.1f, 0.3f);
                 mat.color = new Color(0.4f, 0.2f, 0.1f); // Brown thorns
                 break;
             case "crown_thorns_gold":
-                visual = GameObject.CreatePrimitive(PrimitiveType.Torus);
+                visual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 visual.transform.localScale = new Vector3(0.35f, 0.12f, 0.35f);
                 mat.color = Color.yellow;
                 break;
             case "angelic_halo":
-                visual = GameObject.CreatePrimitive(PrimitiveType.Torus);
+                visual = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                 visual.transform.localScale = new Vector3(0.4f, 0.05f, 0.4f);
                 mat.color = new Color(1f, 1f, 0.7f, 0.8f);
                 mat.SetFloat("_Mode", 3); // Transparent
@@ -148,7 +148,7 @@ public class AccessorySystem : MonoBehaviour
                 // Add spikes
                 for (int i = 0; i < 8; i++)
                 {
-                    GameObject spike = GameObject.CreatePrimitive(PrimitiveType.Cone);
+                    GameObject spike = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
                     spike.transform.SetParent(visual.transform);
                     spike.transform.localPosition = new Vector3(Mathf.Cos(i * 45f * Mathf.Deg2Rad) * 0.2f, 0.15f, Mathf.Sin(i * 45f * Mathf.Deg2Rad) * 0.2f);
                     spike.transform.localRotation = Quaternion.Euler(0, i * 45f, 0);

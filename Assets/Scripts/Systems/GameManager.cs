@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+[DefaultExecutionOrder(-100)]
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
@@ -37,7 +38,7 @@ public class GameManager : MonoBehaviour
         }
 
         // ShopSystem
-        if (ShopSystem.Instance == null)
+        if (ShopSystem.Instance == null && FindObjectOfType<ShopSystem>() == null)
         {
             GameObject go = new GameObject("ShopSystem");
             go.AddComponent<ShopSystem>();
@@ -118,13 +119,6 @@ public class GameManager : MonoBehaviour
     {
         isGameOver = false;
         Time.timeScale = 1f;
-        
-        // Reset all systems
-        BlessingSystem.Instance = null;
-        ShopSystem.Instance = null;
-        AccessorySystem.Instance = null;
-        SaveSystem.Instance = null;
-        UIManager.Instance = null;
         
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }

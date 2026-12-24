@@ -102,7 +102,6 @@ public class PlayerTunic : MonoBehaviour
         UpdateTunicVisual(newLevel);
         
         // Notify other systems
-        controller?.OnTunicLevelChanged(newLevel);
         miracles?.OnTunicLevelChanged(newLevel);
         
         Debug.Log($"Túnica evoluiu para Nível {newLevel}: {CurrentTunicData?.name}");

@@ -167,7 +167,7 @@ public class PlayerMiracles : MonoBehaviour
         }
     }
 
-    void TryResurrect()
+    public void TryResurrect()
     {
         bool usedMiracle = false;
         

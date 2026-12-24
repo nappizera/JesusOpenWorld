@@ -217,5 +217,5 @@ public class PlayerController : MonoBehaviour
     public bool IsGrounded => isGrounded;
     public bool IsRunning => isRunning;
     public bool IsFlying => isFlying;
-    public Vector3 Velocity => velocity;
+    public Vector3 Velocity { get => velocity; set => velocity = value; }
 }
